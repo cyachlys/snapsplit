@@ -1345,6 +1345,7 @@ const fresh = () => draft = {
   category: 'Food',
   tax: 0,
   split: false,
+  paid_by: 'Me',
   items: [{ name: '', qty: 1, unitPrice: 0, price: 0, people: ['Me'] }]
 };
 
@@ -1698,10 +1699,15 @@ async function dash() {
         <span>Spent this month</span>
         <b id="num-spent">0</b>
       </div>
-      <div class="card stat anim-pop" style="animation-delay:0.14s;">
+      <div class="card stat anim-pop" style="animation-delay:0.12s;">
         <span class="stat-icon">🤝</span>
         <span>Friends owe you</span>
-        <b id="num-owed" style="color:var(--pink)">0</b>
+        <b id="num-owed" style="color:var(--cyan-dark, #0ca678);">0</b>
+      </div>
+      <div class="card stat anim-pop" style="animation-delay:0.16s;">
+        <span class="stat-icon">💳</span>
+        <span>You owe friends</span>
+        <b id="num-i-owe" style="color:var(--pink);">0</b>
       </div>
       <div class="card stat anim-pop" style="animation-delay:0.20s;">
         <span class="stat-icon">🧾</span>
@@ -1744,24 +1750,44 @@ async function dash() {
       `).join('') : '<p style="color:var(--mute);margin:8px 0;"><small>Nothing recorded this month yet.</small></p>'}
     </div>
 
-    <!-- Slowest Payers Card -->
+    <!-- Outstanding Balances Card -->
     <div class="card home-card anim-pop" style="animation-delay:0.38s;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <h3 style="margin:0;">Outstanding Debts</h3>
-        <span style="font-size:0.85rem;color:var(--mute);">${r.slow.length ? 'Pending settlements' : 'All clear!'}</span>
+        <h3 style="margin:0;">Outstanding Balances</h3>
+        <span style="font-size:0.85rem;color:var(--mute);">${(r.slow.length || (r.iOweList && r.iOweList.length)) ? 'Pending settlements' : 'All clear!'}</span>
       </div>
-      ${r.slow.length ? r.slow.map(x => `
-        <div class="li">
-          <div>
-            <b>${esc(x.friend)}</b>
-            <span style="display:block;color:var(--mute);font-size:0.82rem;">⏳ Waiting ${x.days} days</span>
+      ${(r.slow.length || (r.iOweList && r.iOweList.length)) ? `
+        ${(r.iOweList || []).map(x => `
+          <div class="li">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <b>${esc(x.friend)}</b>
+                <span class="tag" style="background:var(--pink);color:#fff;margin:0;font-size:10px;">YOU OWE</span>
+              </div>
+              <span style="display:block;color:var(--mute);font-size:0.82rem;margin-top:2px;">⏳ Unsettled for ${x.days} days</span>
+            </div>
+            <div class="debt-right" style="display:flex;align-items:center;gap:10px;">
+              <b class="mono" style="color:var(--pink);font-size:1.05rem;">${rp(x.due)}</b>
+              <a class="btn cyan" style="padding:6px 14px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`Hi ${x.friend}! Mau infoin, aku mau/udah transfer bagianku ${rp(x.due)}. Tolong dicek ya! Makasih 🙏`)}">Pay Note 💬</a>
+            </div>
           </div>
-          <div class="debt-right" style="display:flex;align-items:center;gap:12px;">
-            <b class="mono" style="color:var(--pink);font-size:1.05rem;">${rp(x.due)}</b>
-            <a class="btn cyan" style="padding:6px 14px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`Hi ${x.friend}! Friendly reminder for our shared bill: your share is ${rp(x.due)}. Thanks! 🙏`)}">Nudge</a>
+        `).join('')}
+        ${r.slow.map(x => `
+          <div class="li">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <b>${esc(x.friend)}</b>
+                <span class="tag" style="background:var(--cyan);color:#111;margin:0;font-size:10px;">OWES YOU</span>
+              </div>
+              <span style="display:block;color:var(--mute);font-size:0.82rem;margin-top:2px;">⏳ Waiting ${x.days} days</span>
+            </div>
+            <div class="debt-right" style="display:flex;align-items:center;gap:10px;">
+              <b class="mono" style="color:#10b981;font-size:1.05rem;">${rp(x.due)}</b>
+              <a class="btn cyan" style="padding:6px 14px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`Hi ${x.friend}! Friendly reminder for our shared bill: your share is ${rp(x.due)}. Thanks! 🙏`)}">Nudge</a>
+            </div>
           </div>
-        </div>
-      `).join('') : '<div style="text-align:center;padding:16px 0;color:var(--mute);"><span style="font-size:1.8rem;display:block;margin-bottom:4px;">✨</span>All friends are paid up! Zero drama.</div>'}
+        `).join('')}
+      ` : '<div style="text-align:center;padding:16px 0;color:var(--mute);"><span style="font-size:1.8rem;display:block;margin-bottom:4px;">✨</span>All balances are settled! Zero drama.</div>'}
     </div>
 
     <!-- Footer & Log Out -->
@@ -1776,6 +1802,7 @@ async function dash() {
   // Run dynamic number animations on stats
   animateNumber($('#num-spent'), thisM, true);
   animateNumber($('#num-owed'), r.owed, true);
+  animateNumber($('#num-i-owe'), r.iOwe || 0, true);
   animateNumber($('#num-count'), r.count, false);
 
   $('#hero-share-dev')?.addEventListener('click', openDeviceModal);
@@ -1808,7 +1835,8 @@ function sync() {
     date: $('#d').value,
     category: $('#c').value,
     tax: +$('#t').value || 0,
-    split: $('#sp').checked
+    split: $('#sp').checked,
+    paid_by: draft.paid_by || 'Me'
   });
   document.querySelectorAll('.nm').forEach((e, i) => { if (draft.items[i]) draft.items[i].name = e.value; });
   document.querySelectorAll('.qty').forEach((e, i) => {
@@ -1922,6 +1950,7 @@ async function newView() {
 function draw() {
   const names = ['Me', ...friends.map(f => f.name)];
   const d = draft;
+  d.paid_by = d.paid_by || 'Me';
   const rawItemTotal = d.items.reduce((s, i) => s + (i.price > 0 ? +i.price : (i.qty || 1) * (+i.unitPrice || 0)), 0);
   const total = rawItemTotal + (+d.tax || 0);
   const liveShares = d.split ? computeLiveShares(d.items, +d.tax || 0) : {};
@@ -1953,6 +1982,45 @@ function draw() {
       <label>Store / Merchant</label>
       <input id="m" value="${esc(d.merchant)}" placeholder="e.g. Warung Bu Tini, Starbucks, Lawson...">
 
+      <!-- Who Paid Selector (Me vs Friend) -->
+      <div style="margin:10px 0 16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <label style="margin:0;">Who paid for this bill?</label>
+          <span style="font-size:0.82rem;font-weight:700;color:${d.paid_by === 'Me' ? 'var(--ink)' : 'var(--pink)'};">
+            ${d.paid_by === 'Me' ? '👤 You paid' : `💳 ${esc(d.paid_by)} paid`}
+          </span>
+        </div>
+        <div class="chips" style="margin:4px 0 8px;">
+          <button type="button" class="chip payer-chip ${d.paid_by === 'Me' ? 'on' : ''}" data-payer="Me">
+            👤 Me (I paid)
+          </button>
+          ${friends.map(f => `
+            <button type="button" class="chip payer-chip ${d.paid_by === f.name ? 'on' : ''}" data-payer="${esc(f.name)}">
+              🤝 ${esc(f.name)}
+            </button>
+          `).join('')}
+          <button type="button" class="chip ghost" id="quick-add-payer" style="border:1.5px dashed var(--line);font-size:12.5px;padding:6px 12px;" title="Add friend">
+            + Add Friend
+          </button>
+        </div>
+        ${d.paid_by !== 'Me' ? `
+          <div style="background:rgba(255, 95, 162, 0.12);border:1.5px solid var(--pink);border-radius:12px;padding:10px 14px;font-size:0.86rem;color:var(--ink);display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.3rem;">💳</span>
+            <div>
+              <b>${esc(d.paid_by)} paid this bill!</b>
+              <div style="color:var(--mute);font-size:0.82rem;">You will owe <b>${esc(d.paid_by)}</b> your share (${d.split ? 'selected items below' : 'full bill'}).</div>
+            </div>
+          </div>
+        ` : `
+          <div style="background:rgba(198, 255, 61, 0.18);border:1.5px solid var(--acc);border-radius:12px;padding:10px 14px;font-size:0.86rem;color:var(--ink);display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.3rem;">👤</span>
+            <div>
+              <b>You paid this bill!</b>
+              <div style="color:var(--mute);font-size:0.82rem;">Friends who share items will owe you their split share.</div>
+            </div>
+          </div>
+        `}
+      </div>
       <div class="grid form-2col">
         <div>
           <label>Date</label>
@@ -1988,7 +2056,7 @@ function draw() {
                 <span style="font-size:0.78rem;color:var(--mute);font-weight:700;">WHO SHARED THIS ITEM?</span>
                 <div class="chips" style="margin:6px 0 0;">
                   ${names.map(n => `
-                    <button class="chip ${it.people.includes(n) ? 'on' : ''}" data-i="${i}" data-n="${esc(n)}">
+                    <button type="button" class="chip people-chip ${it.people.includes(n) ? 'on' : ''}" data-i="${i}" data-n="${esc(n)}">
                       ${n === 'Me' ? '👤 Me' : esc(n)}
                     </button>
                   `).join('')}
@@ -2028,16 +2096,49 @@ function draw() {
             <b style="font-size:0.9rem;">⚡ Live Split Calculation</b>
             <small style="color:var(--mute);">Taxes split proportionally</small>
           </div>
+          <div style="margin-bottom:10px;font-size:0.85rem;padding:6px 12px;border-radius:8px;background:var(--card);">
+            ${d.paid_by === 'Me' 
+              ? '💡 <b>You paid the bill.</b> Friends will owe you their shares below:' 
+              : `💡 <b>${esc(d.paid_by)} paid the bill.</b> You will owe ${esc(d.paid_by)} your share below:`}
+          </div>
           <div>
-            ${Object.keys(liveShares).map(name => `
-              <div class="split-member-pill">
-                <span>${esc(name)}:</span>
-                <b>${rp(liveShares[name])}</b>
-              </div>
-            `).join('')}
+            ${Object.keys(liveShares).map(name => {
+              const isMe = name === 'Me';
+              const isPayer = name === d.paid_by;
+              let label = isMe ? '👤 Me' : esc(name);
+              let sub = '';
+              let pillStyle = '';
+              if (d.paid_by === 'Me') {
+                if (isMe) sub = '(Your share)';
+                else sub = '(Owes you)';
+              } else {
+                if (isMe) {
+                  sub = `(YOU OWE ${esc(d.paid_by)})`;
+                  pillStyle = 'border:2px solid var(--pink);background:rgba(255,95,162,0.15);';
+                } else if (isPayer) {
+                  sub = '(Paid the bill)';
+                } else {
+                  sub = `(Owes ${esc(d.paid_by)})`;
+                }
+              }
+              return `
+                <div class="split-member-pill" style="${pillStyle}">
+                  <span>${label}:</span>
+                  <b>${rp(liveShares[name])}</b>
+                  <small style="font-size:11px;color:var(--mute);margin-left:4px;">${sub}</small>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
-      ` : ''}
+      ` : (d.paid_by !== 'Me' ? `
+        <div class="split-summary-box" style="border:2px solid var(--pink);background:rgba(255,95,162,0.12);margin:14px 0;">
+          <b style="color:var(--pink);">💳 ${esc(d.paid_by)} paid the bill!</b>
+          <div style="margin-top:4px;font-size:0.88rem;">
+            Because this is personal/unsplit, you will owe <b>${esc(d.paid_by)}</b> the full amount: <b class="mono" style="color:var(--pink);font-size:1.15rem;">${rp(total)}</b>
+          </div>
+        </div>
+      ` : '')}
 
       <!-- Total & Action Buttons -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px;padding-top:14px;border-top:2px dashed var(--line);">
@@ -2071,7 +2172,8 @@ function draw() {
     draw();
   });
 
-  document.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+  // People chips on items
+  document.querySelectorAll('.people-chip').forEach(b => b.onclick = () => {
     playSfx('click');
     sync();
     const p = draft.items[+b.dataset.i].people;
@@ -2081,6 +2183,36 @@ function draw() {
     else p.splice(idx, 1);
     draw();
   });
+
+  // Payer chips (Who paid?)
+  document.querySelectorAll('.payer-chip').forEach(b => b.onclick = () => {
+    playSfx('click');
+    sync();
+    draft.paid_by = b.dataset.payer;
+    draw();
+  });
+
+  // Quick Add Friend as payer
+  const quickAdd = $('#quick-add-payer');
+  if (quickAdd) {
+    quickAdd.onclick = async () => {
+      playSfx('click');
+      const n = prompt("Enter friend's name:");
+      if (n && n.trim()) {
+        const clean = n.trim().slice(0, 30);
+        try {
+          await api('friends', 'POST', { name: clean });
+          friends = await api('friends');
+          sync();
+          draft.paid_by = clean;
+          showToast(`Added ${clean} as friend & payer!`, 'success');
+          draw();
+        } catch (e) {
+          showToast(e.message, 'error');
+        }
+      }
+    };
+  }
 
   // Live update qty/upr inputs without full redraw
   document.querySelectorAll('.qty, .upr').forEach(inp => {
@@ -2266,7 +2398,9 @@ async function hist() {
 function renderHist() {
   const filtered = receiptCache.filter(r => {
     if (historyFilter === 'split') return r.is_split;
-    if (historyFilter === 'solo') return !r.is_split;
+    if (historyFilter === 'i_owe') return r.paid_by && r.paid_by !== 'Me';
+    if (historyFilter === 'they_owe') return (!r.paid_by || r.paid_by === 'Me') && r.is_split;
+    if (historyFilter === 'solo') return (!r.paid_by || r.paid_by === 'Me') && !r.is_split;
     return true;
   });
 
@@ -2280,6 +2414,8 @@ function renderHist() {
     <!-- Filter chips -->
     <div class="chips" style="margin-bottom:16px;">
       <button class="chip ${historyFilter === 'all' ? 'on' : ''}" id="hf-all">All (${receiptCache.length})</button>
+      <button class="chip ${historyFilter === 'i_owe' ? 'on' : ''}" id="hf-i-owe">I Owe</button>
+      <button class="chip ${historyFilter === 'they_owe' ? 'on' : ''}" id="hf-they-owe">They Owe</button>
       <button class="chip ${historyFilter === 'split' ? 'on' : ''}" id="hf-split">Split Bills</button>
       <button class="chip ${historyFilter === 'solo' ? 'on' : ''}" id="hf-solo">Personal</button>
     </div>
@@ -2289,14 +2425,18 @@ function renderHist() {
         <div style="display:flex;justify-content:space-between;align-items:start;">
           <div>
             <b style="font-size:1.15rem;">${esc(r.merchant)}</b>
-            ${r.is_split ? '<span class="tag">SPLIT</span>' : '<span class="tag alt">SOLO</span>'}
+            ${r.paid_by && r.paid_by !== 'Me' 
+              ? `<span class="tag" style="background:var(--pink);color:#fff;">Paid by ${esc(r.paid_by)}</span>` 
+              : (r.is_split ? '<span class="tag">SPLIT</span>' : '<span class="tag alt">SOLO</span>')}
             <div style="color:var(--mute);font-size:0.85rem;margin-top:2px;">
               ${r.date} · ${CAT_ICONS[r.category] || '🏷️'} ${esc(r.category)}
             </div>
           </div>
           <div style="text-align:right;">
-            <b class="mono" style="font-size:1.3rem;">${rp(r.my_share)}</b>
-            ${r.is_split ? `<div style="font-size:0.82rem;color:var(--mute);font-family:var(--mono);">of ${rp(r.total)}</div>` : ''}
+            <b class="mono" style="font-size:1.3rem;${r.paid_by && r.paid_by !== 'Me' ? 'color:var(--pink);' : ''}">${rp(r.my_share)}</b>
+            <div style="font-size:0.82rem;color:var(--mute);font-family:var(--mono);">
+              ${r.paid_by && r.paid_by !== 'Me' ? `You owe ${esc(r.paid_by)}` : (r.is_split ? `of ${rp(r.total)}` : 'personal')}
+            </div>
           </div>
         </div>
 
@@ -2320,6 +2460,8 @@ function renderHist() {
   bindTopBarEvents();
 
   $('#hf-all').onclick = () => { historyFilter = 'all'; renderHist(); };
+  $('#hf-i-owe').onclick = () => { historyFilter = 'i_owe'; renderHist(); };
+  $('#hf-they-owe').onclick = () => { historyFilter = 'they_owe'; renderHist(); };
   $('#hf-split').onclick = () => { historyFilter = 'split'; renderHist(); };
   $('#hf-solo').onclick = () => { historyFilter = 'solo'; renderHist(); };
 
@@ -2327,7 +2469,11 @@ function renderHist() {
     playSfx('click');
     const r = receiptCache.find(x => x.id == b.dataset.id);
     if (!r) return;
-    const txt = `🧾 Receipt: ${r.merchant} (${r.date})\nTotal: ${rp(r.total)}\nMy Share: ${rp(r.my_share)}\nShared via SplitWoi! ⚡`;
+    const paidBy = r.paid_by || 'Me';
+    const isFriendPaid = paidBy !== 'Me';
+    const txt = isFriendPaid
+      ? `🧾 Struk: ${r.merchant} (${r.date})\nDibayar oleh: ${paidBy}\nTotal Struk: ${rp(r.total)}\nBagianku (Aku utang ke ${paidBy}): ${rp(r.my_share)}\nDicatat via SplitWoi! ⚡`
+      : `🧾 Struk: ${r.merchant} (${r.date})\nDibayar oleh: Me\nTotal: ${rp(r.total)}\nBagianku: ${rp(r.my_share)}\nDicatat via SplitWoi! ⚡`;
     navigator.clipboard.writeText(txt);
     showToast('Breakdown copied to clipboard!', 'success');
   });
@@ -2351,6 +2497,7 @@ function renderHist() {
       category: r.category,
       tax: r.tax,
       split: !!r.is_split,
+      paid_by: r.paid_by || 'Me',
       items: r.items.map(i => ({ name: i.name, qty: i.qty || 1, unitPrice: i.unitPrice || i.price || 0, price: i.price || 0, people: i.people?.length ? i.people : ['Me'] }))
     };
     location.hash = '#new';
@@ -2362,65 +2509,157 @@ function renderHist() {
    ============================================================ */
 async function people() {
   const [fr, ds] = await Promise.all([api('friends'), api('debts')]);
-  const totalOwed = ds.reduce((sum, d) => sum + Math.max(0, d.amount - d.paid), 0);
+  const theyOweDebts = ds.filter(d => (d.type || 'they_owe') === 'they_owe');
+  const iOweDebts = ds.filter(d => d.type === 'i_owe');
+
+  const totalTheyOwe = theyOweDebts.reduce((sum, d) => sum + Math.max(0, d.amount - d.paid), 0);
+  const totalIOwe = iOweDebts.reduce((sum, d) => sum + Math.max(0, d.amount - d.paid), 0);
+  const net = totalTheyOwe - totalIOwe;
+
+  // Compute friend-by-friend balance
+  const friendBalances = {};
+  fr.forEach(f => { friendBalances[f.name] = { theyOwe: 0, iOwe: 0 }; });
+  theyOweDebts.forEach(d => {
+    if (!friendBalances[d.friend]) friendBalances[d.friend] = { theyOwe: 0, iOwe: 0 };
+    friendBalances[d.friend].theyOwe += Math.max(0, d.amount - d.paid);
+  });
+  iOweDebts.forEach(d => {
+    if (!friendBalances[d.friend]) friendBalances[d.friend] = { theyOwe: 0, iOwe: 0 };
+    friendBalances[d.friend].iOwe += Math.max(0, d.amount - d.paid);
+  });
 
   app.innerHTML = `
     ${renderTopBar()}
-    <h2 style="margin-bottom:14px;">Friends & Debts</h2>
-
-    <!-- Total Owed Highlight Banner -->
-    <div class="card" style="background:var(--acc);color:#111;display:flex;justify-content:space-between;align-items:center;">
-      <div>
-        <span style="font-size:0.8rem;font-weight:800;text-transform:uppercase;">TOTAL AMOUNT OWED TO YOU</span>
-        <b class="mono" style="font-size:1.8rem;display:block;margin-top:2px;">${rp(totalOwed)}</b>
-      </div>
-      <div style="font-size:2.8rem;">💸</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+      <h2 style="margin:0;">Friends & Debts</h2>
+      ${fr.length ? `<button class="btn acc" id="btn-quick-iou" style="padding:8px 16px;font-size:13.5px;">+ Quick IOU</button>` : ''}
     </div>
+
+    <!-- Dual Balance Highlight Banner -->
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div class="card" style="background:var(--acc);color:#111;margin:0;padding:16px;">
+        <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">FRIENDS OWE YOU</span>
+        <b class="mono" style="font-size:1.55rem;display:block;margin-top:4px;">${rp(totalTheyOwe)}</b>
+        <small style="font-size:0.8rem;color:#333;">Money to collect 🤝</small>
+      </div>
+      <div class="card" style="background:var(--card);border:2px solid var(--pink);margin:0;padding:16px;">
+        <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--pink);">YOU OWE FRIENDS</span>
+        <b class="mono" style="font-size:1.55rem;display:block;margin-top:4px;color:var(--pink);">${rp(totalIOwe)}</b>
+        <small style="font-size:0.8rem;color:var(--mute);">Money to pay back 💳</small>
+      </div>
+    </div>
+
+    ${totalTheyOwe > 0 || totalIOwe > 0 ? `
+      <div style="text-align:center;margin:-6px 0 16px;font-size:0.88rem;color:var(--mute);">
+        ${net > 0 
+          ? `Overall: <b style="color:#10b981;">Friends owe you ${rp(net)} net</b>` 
+          : net < 0 
+          ? `Overall: <b style="color:var(--pink);">You owe friends ${rp(Math.abs(net))} net</b>` 
+          : '<b style="color:#10b981;">All balances are even!</b>'}
+      </div>
+    ` : ''}
 
     <!-- Add Friend Form -->
     <div class="card anim-pop">
-      <h3 style="margin-top:0;">Your Friend Circle</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">Your Friend Circle</h3>
+        <span style="font-size:0.82rem;color:var(--mute);">${fr.length} friends</span>
+      </div>
       <div style="display:flex;gap:8px;">
         <input id="fn" placeholder="Add a friend's name (e.g. Alex, Steve)" style="margin:0;">
         <button class="acc" id="fa">Add Friend</button>
       </div>
       <div class="chips" style="margin-top:14px;">
-        ${fr.map(f => `
-          <span class="chip" style="display:inline-flex;align-items:center;gap:8px;">
-            👤 ${esc(f.name)}
-            <button class="ghost fd danger" data-id="${f.id}" style="padding:0;font-size:13px;" title="Remove friend">✕</button>
-          </span>
-        `).join('')}
+        ${fr.map(f => {
+          const fb = friendBalances[f.name] || { theyOwe: 0, iOwe: 0 };
+          const fNet = fb.theyOwe - fb.iOwe;
+          let badge = '';
+          if (fNet > 0) badge = `<span style="color:#10b981;font-size:11px;font-weight:800;">+${rp(fNet)}</span>`;
+          else if (fNet < 0) badge = `<span style="color:var(--pink);font-size:11px;font-weight:800;">-${rp(Math.abs(fNet))}</span>`;
+          else badge = `<span style="color:var(--mute);font-size:11px;">✓ even</span>`;
+          return `
+            <span class="chip" style="display:inline-flex;align-items:center;gap:8px;">
+              <span>👤 ${esc(f.name)}</span>
+              ${badge}
+              <button class="ghost fd danger" data-id="${f.id}" style="padding:0;font-size:13px;" title="Remove friend">✕</button>
+            </span>
+          `;
+        }).join('')}
       </div>
     </div>
 
-    <!-- Debts List -->
-    <div class="card anim-pop">
-      <h3 style="margin-top:0;">Who Owes You</h3>
-      ${ds.length ? ds.map(d => {
-        const left = d.amount - d.paid;
-        const msg = `Hi ${d.friend}! Friendly reminder for our shared bill at ${d.merchant}: your share is ${rp(left)}. Let me know when you've transferred ya! 🙏`;
-        return `
-          <div class="li">
-            <div>
-              <b style="font-size:1.1rem;">${esc(d.friend)}</b>
-              <div style="color:var(--mute);font-size:0.85rem;">For: <b>${esc(d.merchant)}</b></div>
-              ${left > 0 ? `<b class="mono" style="color:var(--pink);font-size:1.15rem;">${rp(left)}</b> <small style="color:var(--mute);">of ${rp(d.amount)}</small>` : '<span style="color:#10b981;font-weight:700;">✓ Fully Paid Up</span>'}
-            </div>
-            ${left > 0 ? `
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-                <button class="ghost part" data-id="${d.id}" style="border:1.5px solid var(--line);border-radius:99px;font-size:12px;padding:5px 12px;">Partial</button>
-                <button class="acc full" data-id="${d.id}" style="padding:6px 14px;font-size:13px;">Paid ✓</button>
-                <a class="btn cyan" style="padding:6px 12px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp 💬</a>
+    <!-- Debts You Owe (I Owe Friends) -->
+    ${iOweDebts.length ? `
+      <div class="card anim-pop" style="border:2px solid var(--pink);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;color:var(--pink);">💳 Debts You Owe</h3>
+          <span class="tag" style="background:var(--pink);color:#fff;">${iOweDebts.filter(d => d.amount > d.paid).length} pending</span>
+        </div>
+        ${iOweDebts.map(d => {
+          const left = d.amount - d.paid;
+          const msg = `Hi ${d.friend}! Aku mau/udah transfer bagianku sebesar ${rp(left)} untuk ${d.merchant}. Tolong dicek ya! Makasih 🙏`;
+          return `
+            <div class="li">
+              <div>
+                <b style="font-size:1.1rem;color:var(--pink);">You owe ${esc(d.friend)}</b>
+                <div style="color:var(--mute);font-size:0.85rem;">For: <b>${esc(d.merchant)}</b></div>
+                ${left > 0 ? `<b class="mono" style="color:var(--pink);font-size:1.15rem;">${rp(left)}</b> <small style="color:var(--mute);">of ${rp(d.amount)}</small>` : '<span style="color:#10b981;font-weight:700;">✓ Fully Paid Up</span>'}
               </div>
-            ` : ''}
-          </div>
-        `;
-      }).join('') : '<div style="text-align:center;padding:24px 0;color:var(--mute);"><span style="font-size:2rem;display:block;margin-bottom:6px;">✨</span>No debts recorded. Split a receipt to start!</div>'}
-    </div>
+              ${left > 0 ? `
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                  <button class="ghost part" data-id="${d.id}" style="border:1.5px solid var(--line);border-radius:99px;font-size:12px;padding:5px 12px;">Partial</button>
+                  <button class="acc full" data-id="${d.id}" style="padding:6px 14px;font-size:13px;background:var(--pink);color:#fff;">I Paid ✓</button>
+                  <a class="btn cyan" style="padding:6px 12px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp 💬</a>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : ''}
+
+    <!-- Who Owes You (Friends Owe Me) -->
+    ${theyOweDebts.length ? `
+      <div class="card anim-pop">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">🤝 Who Owes You</h3>
+          <span class="tag alt">${theyOweDebts.filter(d => d.amount > d.paid).length} pending</span>
+        </div>
+        ${theyOweDebts.map(d => {
+          const left = d.amount - d.paid;
+          const msg = `Hi ${d.friend}! Friendly reminder for our shared bill at ${d.merchant}: your share is ${rp(left)}. Let me know when you've transferred ya! 🙏`;
+          return `
+            <div class="li">
+              <div>
+                <b style="font-size:1.1rem;">${esc(d.friend)}</b>
+                <div style="color:var(--mute);font-size:0.85rem;">For: <b>${esc(d.merchant)}</b></div>
+                ${left > 0 ? `<b class="mono" style="color:#10b981;font-size:1.15rem;">${rp(left)}</b> <small style="color:var(--mute);">of ${rp(d.amount)}</small>` : '<span style="color:#10b981;font-weight:700;">✓ Fully Paid Up</span>'}
+              </div>
+              ${left > 0 ? `
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                  <button class="ghost part" data-id="${d.id}" style="border:1.5px solid var(--line);border-radius:99px;font-size:12px;padding:5px 12px;">Partial</button>
+                  <button class="acc full" data-id="${d.id}" style="padding:6px 14px;font-size:13px;">Paid ✓</button>
+                  <a class="btn cyan" style="padding:6px 12px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp 💬</a>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : ''}
+
+    ${!iOweDebts.length && !theyOweDebts.length ? `
+      <div class="card" style="text-align:center;padding:32px 16px;color:var(--mute);">
+        <span style="font-size:2.5rem;display:block;margin-bottom:8px;">✨</span>
+        <b style="font-size:1.05rem;color:var(--ink);display:block;margin-bottom:4px;">No Debts Recorded</b>
+        Zero drama in your friend circle! Split a receipt or add a quick IOU to begin.
+      </div>
+    ` : ''}
   `;
 
   bindTopBarEvents();
+
+  $('#btn-quick-iou')?.addEventListener('click', openQuickIouModal);
 
   $('#fa').onclick = async () => {
     playSfx('click');
@@ -2463,6 +2702,107 @@ async function people() {
       people();
     }
   });
+}
+
+function openQuickIouModal() {
+  playSfx('click');
+  const modal = document.createElement('div');
+  modal.className = 'vault-overlay';
+  modal.id = 'quick-iou-overlay';
+  modal.innerHTML = `
+    <div class="vault-modal anim-pop" style="max-width:440px;padding:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;">📝 Quick IOU / Debt</h3>
+        <button class="icon-btn" id="close-iou-modal">✕</button>
+      </div>
+
+      <label>Who is involved?</label>
+      <select id="iou-friend" style="margin-top:4px;">
+        ${friends.map(f => `<option value="${esc(f.name)}">👤 ${esc(f.name)}</option>`).join('')}
+      </select>
+
+      <label style="margin-top:10px;">Who owes who?</label>
+      <div class="chips" style="margin:4px 0 12px;">
+        <button type="button" class="chip on" id="iou-dir-i-owe" data-dir="i_owe">💳 I Owe Friend</button>
+        <button type="button" class="chip" id="iou-dir-they-owe" data-dir="they_owe">🤝 Friend Owes Me</button>
+      </div>
+
+      <label>Amount (Rp)</label>
+      <input id="iou-amount" type="number" min="1" placeholder="e.g. 50000" style="font-family:var(--mono);">
+
+      <label style="margin-top:8px;">Description / For</label>
+      <input id="iou-desc" placeholder="e.g. Lunch, Taxi, Cinema, Coffee...">
+
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="acc" id="save-quick-iou" style="flex:1;">Save IOU</button>
+        <button class="ghost" id="cancel-quick-iou">Cancel</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  let currentDir = 'i_owe';
+  const btnIOwe = modal.querySelector('#iou-dir-i-owe');
+  const btnTheyOwe = modal.querySelector('#iou-dir-they-owe');
+
+  btnIOwe.onclick = () => {
+    currentDir = 'i_owe';
+    btnIOwe.classList.add('on');
+    btnTheyOwe.classList.remove('on');
+    playSfx('click');
+  };
+
+  btnTheyOwe.onclick = () => {
+    currentDir = 'they_owe';
+    btnTheyOwe.classList.add('on');
+    btnIOwe.classList.remove('on');
+    playSfx('click');
+  };
+
+  modal.querySelector('#close-iou-modal').onclick = () => modal.remove();
+  modal.querySelector('#cancel-quick-iou').onclick = () => modal.remove();
+  modal.onclick = e => { if (e.target === modal) modal.remove(); };
+
+  modal.querySelector('#save-quick-iou').onclick = async () => {
+    const friendName = modal.querySelector('#iou-friend').value;
+    const amount = +modal.querySelector('#iou-amount').value || 0;
+    const desc = modal.querySelector('#iou-desc').value.trim() || 'Quick IOU';
+
+    if (!friendName) {
+      showToast('Please select or add a friend first', 'error');
+      return;
+    }
+    if (amount <= 0) {
+      showToast('Please enter an amount greater than 0', 'error');
+      return;
+    }
+
+    try {
+      playSfx('cash');
+      const isIOwe = currentDir === 'i_owe';
+      await api('receipts', 'POST', {
+        merchant: desc,
+        date: new Date().toISOString().slice(0, 10),
+        category: 'Other',
+        tax: 0,
+        split: false,
+        paid_by: isIOwe ? friendName : 'Me',
+        items: [{
+          name: desc,
+          qty: 1,
+          unitPrice: amount,
+          price: amount,
+          people: isIOwe ? ['Me'] : [friendName]
+        }]
+      });
+      fireConfetti();
+      showToast(`IOU recorded: ${isIOwe ? `You owe ${friendName}` : `${friendName} owes you`} ${rp(amount)}!`, 'success');
+      modal.remove();
+      people();
+    } catch (e) {
+      showToast(e.message, 'error');
+    }
+  };
 }
 
 /* ============================================================
