@@ -47,6 +47,19 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+/* Phosphor Icons inline sizing */
+i[class*="ph-"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  vertical-align: -0.125em;
+  line-height: 1;
+}
+.stat-icon i[class*="ph-"],
+.metric-icon i[class*="ph-"] { font-size: 1.5rem; }
+
 body {
   margin: 0;
   background: var(--bg);
@@ -1335,7 +1348,7 @@ const api = async (u, m = 'GET', b = null, headers = {}) => {
 };
 
 const CATS = ['Food', 'Transport', 'Shopping', 'Fun', 'Bills', 'Other'];
-const CAT_ICONS = { Food: '🍔', Transport: '🚕', Shopping: '🛍️', Fun: '🎮', Bills: '💡', Other: '📦' };
+const CAT_ICONS = { Food: 'hamburger', Transport: 'taxi', Shopping: 'shopping-bag', Fun: 'game-controller', Bills: 'lightbulb', Other: 'package' };
 
 let me = null, friends = [], draft = null;
 
@@ -1417,7 +1430,7 @@ function bindTopBarEvents() {
       if (logoClickCount >= 4) {
         logoClickCount = 0;
         playSfx('vault');
-        showToast('System Vault Key Required 🔒', 'info');
+        showToast('System Vault Key Required <i class="ph-fill ph-lock"></i>', 'info');
         openVault();
       } else {
         logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 1200);
@@ -1444,11 +1457,11 @@ function nav() {
   const n = $('#nav');
   n.hidden = false;
   n.innerHTML = [
-    ['dash', '🏠', 'Home'],
-    ['new', '📸', 'Scan'],
-    ['hist', '📜', 'History'],
-    ['people', '👥', 'People']
-  ].map(([k, icon, t]) => `<a href="#${k}" data-hash="${k}">${icon} ${t}</a>`).join('');
+    ['dash', 'house', 'Home'],
+    ['new', 'camera', 'Scan'],
+    ['hist', 'scroll', 'History'],
+    ['people', 'users', 'People']
+  ].map(([k, icon, t]) => `<a href="#${k}" data-hash="${k}"><i class="ph-fill ph-${icon}"></i> ${t}</a>`).join('');
   route();
 }
 
@@ -1590,7 +1603,7 @@ function authView(mode = 'login') {
 
 function showAuthErr(msg) {
   const errEl = $('#auth-err');
-  if (errEl) errEl.innerHTML = `<div class="toast error" style="margin-bottom:14px;display:flex;">⚠️ ${esc(msg)}</div>`;
+  if (errEl) errEl.innerHTML = `<div class="toast error" style="margin-bottom:14px;display:flex;"><i class="ph-fill ph-warning"></i> ${esc(msg)}</div>`;
 }
 
 
@@ -1619,7 +1632,7 @@ async function openDeviceModal() {
     <div class="vault-modal anim-pop" style="max-width:480px;padding:26px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
         <h3 style="margin:0;font-size:1.25rem;">Open on Another Device</h3>
-        <button class="icon-btn" id="close-dev-modal">✕</button>
+        <button class="icon-btn" id="close-dev-modal"><i class="ph-fill ph-x"></i></button>
       </div>
 
       ${isPublicUrl ? `
@@ -1673,7 +1686,7 @@ async function dash() {
   // Time-aware greeting
   const hr = new Date().getHours();
   const timeGreeting = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-  const timeEmoji = hr < 12 ? '☀️' : hr < 17 ? '☕' : '🌙';
+  const timeEmoji = hr < 12 ? 'sun' : hr < 17 ? 'coffee' : 'moon';
 
   app.innerHTML = `
     ${renderTopBar()}
@@ -1681,7 +1694,7 @@ async function dash() {
     <!-- Hero Entrance Banner -->
     <div class="hero-banner anim-pop" style="animation-delay:0.04s;">
       <div>
-        <h2 class="hero-greeting">${timeGreeting}, ${esc(me.name)} ${timeEmoji}</h2>
+        <h2 class="hero-greeting">${timeGreeting}, ${esc(me.name)} <i class="ph-fill ph-${timeEmoji}"></i></h2>
         <p class="hero-sub">Split bills, track balances, and keep friendships drama-free.</p>
         <div class="quick-pills">
           <a class="quick-pill" href="#new">Scan Receipt</a>
@@ -1695,22 +1708,22 @@ async function dash() {
     <!-- Stat Metrics Cards with Number Animation -->
     <div class="grid stat-grid" style="margin-bottom:18px;">
       <div class="card stat anim-pop" style="animation-delay:0.08s;">
-        <span class="stat-icon">💸</span>
+        <span class="stat-icon"><i class="ph-fill ph-money"></i></span>
         <span>Spent this month</span>
         <b id="num-spent">0</b>
       </div>
       <div class="card stat anim-pop" style="animation-delay:0.12s;">
-        <span class="stat-icon">🤝</span>
+        <span class="stat-icon"><i class="ph-fill ph-handshake"></i></span>
         <span>Friends owe you</span>
         <b id="num-owed" style="color:var(--cyan-dark, #0ca678);">0</b>
       </div>
       <div class="card stat anim-pop" style="animation-delay:0.16s;">
-        <span class="stat-icon">💳</span>
+        <span class="stat-icon"><i class="ph-fill ph-credit-card"></i></span>
         <span>You owe friends</span>
         <b id="num-i-owe" style="color:var(--pink);">0</b>
       </div>
       <div class="card stat anim-pop" style="animation-delay:0.20s;">
-        <span class="stat-icon">🧾</span>
+        <span class="stat-icon"><i class="ph-fill ph-receipt"></i></span>
         <span>Total receipts</span>
         <b id="num-count">0</b>
       </div>
@@ -1730,7 +1743,7 @@ async function dash() {
           </div>
           <b style="font-size:0.9rem;">${rp(x.v)}</b>
         </div>
-      `).join('') : '<p style="color:var(--mute);margin:8px 0;"><small>No receipts logged yet. Scan your first receipt to see trends! 🚀</small></p>'}
+      `).join('') : '<p style="color:var(--mute);margin:8px 0;"><small>No receipts logged yet. Scan your first receipt to see trends! <i class="ph-fill ph-rocket"></i></small></p>'}
     </div>
 
     <!-- Category Breakdown -->
@@ -1741,7 +1754,7 @@ async function dash() {
       </div>
       ${r.categories.length ? r.categories.map(x => `
         <div class="bar-row">
-          <span>${CAT_ICONS[x.c] || '🏷️'} ${esc(x.c)}</span>
+          <span><i class="ph-fill ph-${CAT_ICONS[x.c] || 'tag'}"></i> ${esc(x.c)}</span>
           <div class="bar-track">
             <div class="bar-fill" style="width:${Math.round((x.v / cx) * 100)}%;background:var(--pink);"></div>
           </div>
@@ -1764,11 +1777,11 @@ async function dash() {
                 <b>${esc(x.friend)}</b>
                 <span class="tag" style="background:var(--pink);color:#fff;margin:0;font-size:10px;">YOU OWE</span>
               </div>
-              <span style="display:block;color:var(--mute);font-size:0.82rem;margin-top:2px;">⏳ Unsettled for ${x.days} days</span>
+              <span style="display:block;color:var(--mute);font-size:0.82rem;margin-top:2px;"><i class="ph-fill ph-hourglass"></i> Unsettled for ${x.days} days</span>
             </div>
             <div class="debt-right" style="display:flex;align-items:center;gap:10px;">
               <b class="mono" style="color:var(--pink);font-size:1.05rem;">${rp(x.due)}</b>
-              <a class="btn cyan" style="padding:6px 14px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`Hi ${x.friend}! Mau infoin, aku mau/udah transfer bagianku ${rp(x.due)}. Tolong dicek ya! Makasih 🙏`)}">Pay Note 💬</a>
+              <a class="btn cyan" style="padding:6px 14px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`Hi ${x.friend}! Mau infoin, aku mau/udah transfer bagianku ${rp(x.due)}. Tolong dicek ya! Makasih <i class="ph-fill ph-hands-praying"></i>`)}">Pay Note <i class="ph-fill ph-chat-circle"></i></a>
             </div>
           </div>
         `).join('')}
@@ -1779,15 +1792,15 @@ async function dash() {
                 <b>${esc(x.friend)}</b>
                 <span class="tag" style="background:var(--cyan);color:#111;margin:0;font-size:10px;">OWES YOU</span>
               </div>
-              <span style="display:block;color:var(--mute);font-size:0.82rem;margin-top:2px;">⏳ Waiting ${x.days} days</span>
+              <span style="display:block;color:var(--mute);font-size:0.82rem;margin-top:2px;"><i class="ph-fill ph-hourglass"></i> Waiting ${x.days} days</span>
             </div>
             <div class="debt-right" style="display:flex;align-items:center;gap:10px;">
               <b class="mono" style="color:#10b981;font-size:1.05rem;">${rp(x.due)}</b>
-              <a class="btn cyan" style="padding:6px 14px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`Hi ${x.friend}! Friendly reminder for our shared bill: your share is ${rp(x.due)}. Thanks! 🙏`)}">Nudge</a>
+              <a class="btn cyan" style="padding:6px 14px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`Hi ${x.friend}! Friendly reminder for our shared bill: your share is ${rp(x.due)}. Thanks! <i class="ph-fill ph-hands-praying"></i>`)}">Nudge</a>
             </div>
           </div>
         `).join('')}
-      ` : '<div style="text-align:center;padding:16px 0;color:var(--mute);"><span style="font-size:1.8rem;display:block;margin-bottom:4px;">✨</span>All balances are settled! Zero drama.</div>'}
+      ` : '<div style="text-align:center;padding:16px 0;color:var(--mute);"><span style="font-size:1.8rem;display:block;margin-bottom:4px;"><i class="ph-fill ph-sparkle"></i></span>All balances are settled! Zero drama.</div>'}
     </div>
 
     <!-- Footer & Log Out -->
@@ -1958,13 +1971,13 @@ function draw() {
   app.innerHTML = `
     ${renderTopBar()}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap;">
-      <h2 style="margin:0;">${d.id ? '✏️ Edit Receipt' : '📸 New Receipt'}</h2>
+      <h2 style="margin:0;">${d.id ? '<i class="ph-fill ph-pencil-simple"></i> Edit Receipt' : '<i class="ph-fill ph-camera"></i> New Receipt'}</h2>
       <div style="display:flex;gap:6px;align-items:center;">
         <button id="btn-ai-key" class="ghost" style="padding:7px 12px;font-size:13px;border-radius:10px;" title="Set Google Gemini API Key">
-          ${localStorage.getItem('splitwoi_gemini_key') ? '🔑 Gemini Key: Active' : '⚙️ AI Key'}
+          ${localStorage.getItem('splitwoi_gemini_key') ? '<i class="ph-fill ph-key"></i> Gemini Key: Active' : '<i class="ph-fill ph-gear"></i> AI Key'}
         </button>
         <label class="btn acc" style="padding:8px 16px;font-size:14px;cursor:pointer;">
-          <span>📷 Auto-Scan OCR</span>
+          <span><i class="ph-fill ph-camera"></i> Auto-Scan OCR</span>
           <input id="f" type="file" accept="image/*" hidden>
         </label>
       </div>
@@ -1973,7 +1986,7 @@ function draw() {
     <!-- Scanning HUD progress box -->
     <div id="scan-hud" style="display:none;" class="scanner-hud">
       <div class="scanner-laser"></div>
-      <div style="font-size:2rem;margin-bottom:8px;">🔍</div>
+      <div style="font-size:2rem;margin-bottom:8px;"><i class="ph-fill ph-magnifying-glass"></i></div>
       <b id="scan-txt">Analyzing receipt... 0%</b>
       <p style="color:var(--mute);margin:4px 0 0;font-size:0.85rem;">Extracting merchant, items, prices, and tax...</p>
     </div>
@@ -1987,16 +2000,16 @@ function draw() {
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <label style="margin:0;">Who paid for this bill?</label>
           <span style="font-size:0.82rem;font-weight:700;color:${d.paid_by === 'Me' ? 'var(--ink)' : 'var(--pink)'};">
-            ${d.paid_by === 'Me' ? '👤 You paid' : `💳 ${esc(d.paid_by)} paid`}
+            ${d.paid_by === 'Me' ? '<i class="ph-fill ph-user"></i> You paid' : `<i class="ph-fill ph-credit-card"></i> ${esc(d.paid_by)} paid`}
           </span>
         </div>
         <div class="chips" style="margin:4px 0 8px;">
           <button type="button" class="chip payer-chip ${d.paid_by === 'Me' ? 'on' : ''}" data-payer="Me">
-            👤 Me (I paid)
+            <i class="ph-fill ph-user"></i> Me (I paid)
           </button>
           ${friends.map(f => `
             <button type="button" class="chip payer-chip ${d.paid_by === f.name ? 'on' : ''}" data-payer="${esc(f.name)}">
-              🤝 ${esc(f.name)}
+              <i class="ph-fill ph-handshake"></i> ${esc(f.name)}
             </button>
           `).join('')}
           <button type="button" class="chip ghost" id="quick-add-payer" style="border:1.5px dashed var(--line);font-size:12.5px;padding:6px 12px;" title="Add friend">
@@ -2005,7 +2018,7 @@ function draw() {
         </div>
         ${d.paid_by !== 'Me' ? `
           <div style="background:rgba(255, 95, 162, 0.12);border:1.5px solid var(--pink);border-radius:12px;padding:10px 14px;font-size:0.86rem;color:var(--ink);display:flex;align-items:center;gap:10px;">
-            <span style="font-size:1.3rem;">💳</span>
+            <span style="font-size:1.3rem;"><i class="ph-fill ph-credit-card"></i></span>
             <div>
               <b>${esc(d.paid_by)} paid this bill!</b>
               <div style="color:var(--mute);font-size:0.82rem;">You will owe <b>${esc(d.paid_by)}</b> your share (${d.split ? 'selected items below' : 'full bill'}).</div>
@@ -2013,7 +2026,7 @@ function draw() {
           </div>
         ` : `
           <div style="background:rgba(198, 255, 61, 0.18);border:1.5px solid var(--acc);border-radius:12px;padding:10px 14px;font-size:0.86rem;color:var(--ink);display:flex;align-items:center;gap:10px;">
-            <span style="font-size:1.3rem;">👤</span>
+            <span style="font-size:1.3rem;"><i class="ph-fill ph-user"></i></span>
             <div>
               <b>You paid this bill!</b>
               <div style="color:var(--mute);font-size:0.82rem;">Friends who share items will owe you their split share.</div>
@@ -2048,7 +2061,7 @@ function draw() {
                 <div class="item-f item-f-qty"><small>Qty</small><input class="qty mono" type="number" inputmode="numeric" min="1" value="${it.qty || 1}" placeholder="Qty"></div>
                 <div class="item-f item-f-upr"><small>Unit Price</small><input class="upr mono" type="number" inputmode="numeric" min="0" value="${it.unitPrice != null ? it.unitPrice : (it.price || 0)}" placeholder="Unit Price"></div>
                 <span class="mono itm-total">${rp((it.qty || 1) * (it.unitPrice != null ? it.unitPrice : (it.price || 0)))}</span>
-                <button class="ghost rm danger" data-i="${i}" title="Remove item">✕</button>
+                <button class="ghost rm danger" data-i="${i}" title="Remove item"><i class="ph-fill ph-x"></i></button>
               </div>
             </div>
             ${d.split ? `
@@ -2057,7 +2070,7 @@ function draw() {
                 <div class="chips" style="margin:6px 0 0;">
                   ${names.map(n => `
                     <button type="button" class="chip people-chip ${it.people.includes(n) ? 'on' : ''}" data-i="${i}" data-n="${esc(n)}">
-                      ${n === 'Me' ? '👤 Me' : esc(n)}
+                      ${n === 'Me' ? '<i class="ph-fill ph-user"></i> Me' : esc(n)}
                     </button>
                   `).join('')}
                 </div>
@@ -2093,19 +2106,19 @@ function draw() {
       ${d.split ? `
         <div class="split-summary-box">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <b style="font-size:0.9rem;">⚡ Live Split Calculation</b>
+            <b style="font-size:0.9rem;"><i class="ph-fill ph-lightning"></i> Live Split Calculation</b>
             <small style="color:var(--mute);">Taxes split proportionally</small>
           </div>
           <div style="margin-bottom:10px;font-size:0.85rem;padding:6px 12px;border-radius:8px;background:var(--card);">
             ${d.paid_by === 'Me' 
-              ? '💡 <b>You paid the bill.</b> Friends will owe you their shares below:' 
-              : `💡 <b>${esc(d.paid_by)} paid the bill.</b> You will owe ${esc(d.paid_by)} your share below:`}
+              ? '<i class="ph-fill ph-lightbulb"></i> <b>You paid the bill.</b> Friends will owe you their shares below:' 
+              : `<i class="ph-fill ph-lightbulb"></i> <b>${esc(d.paid_by)} paid the bill.</b> You will owe ${esc(d.paid_by)} your share below:`}
           </div>
           <div>
             ${Object.keys(liveShares).map(name => {
               const isMe = name === 'Me';
               const isPayer = name === d.paid_by;
-              let label = isMe ? '👤 Me' : esc(name);
+              let label = isMe ? '<i class="ph-fill ph-user"></i> Me' : esc(name);
               let sub = '';
               let pillStyle = '';
               if (d.paid_by === 'Me') {
@@ -2133,7 +2146,7 @@ function draw() {
         </div>
       ` : (d.paid_by !== 'Me' ? `
         <div class="split-summary-box" style="border:2px solid var(--pink);background:rgba(255,95,162,0.12);margin:14px 0;">
-          <b style="color:var(--pink);">💳 ${esc(d.paid_by)} paid the bill!</b>
+          <b style="color:var(--pink);"><i class="ph-fill ph-credit-card"></i> ${esc(d.paid_by)} paid the bill!</b>
           <div style="margin-top:4px;font-size:0.88rem;">
             Because this is personal/unsplit, you will owe <b>${esc(d.paid_by)}</b> the full amount: <b class="mono" style="color:var(--pink);font-size:1.15rem;">${rp(total)}</b>
           </div>
@@ -2147,7 +2160,7 @@ function draw() {
       </div>
 
       <div style="display:flex;gap:10px;">
-        <button class="acc" id="save" style="flex:1;">${d.id ? '💾 Save Changes' : 'Save Receipt'}</button>
+        <button class="acc" id="save" style="flex:1;">${d.id ? '<i class="ph-fill ph-floppy-disk"></i> Save Changes' : 'Save Receipt'}</button>
         ${d.id ? '<button class="ghost" id="cx">Cancel</button>' : ''}
       </div>
     </div>
@@ -2292,7 +2305,7 @@ function draw() {
     const txt = $('#scan-txt');
     hud.style.display = 'block';
     playSfx('scan');
-    txt.textContent = 'Mempersiapkan gambar... ✨';
+    txt.textContent = 'Mempersiapkan gambar... <i class="ph-fill ph-sparkle"></i>';
 
     try {
       const dataUrl = await new Promise((resolve, reject) => {
@@ -2307,7 +2320,7 @@ function draw() {
       let usedLocal = false;
 
       // 1. Try Backend OCR
-      txt.textContent = 'Menganalisis struk dengan AI... ✨';
+      txt.textContent = 'Menganalisis struk dengan AI... <i class="ph-fill ph-sparkle"></i>';
       try {
         const geminiKey = localStorage.getItem('splitwoi_gemini_key') || '';
         result = await api('scan', 'POST', { image: dataUrl, geminiKey });
@@ -2372,9 +2385,9 @@ function draw() {
       playSfx('success');
       const count = result.items?.length || 0;
       if (usedLocal) {
-        showToast(count ? ('✅ Scanner lokal mendeteksi ' + count + ' item! Silakan periksa & sesuaikan.') : '⚠️ Tidak ada item terdeteksi. Silakan ketik manual.', count ? 'success' : 'info');
+        showToast(count ? ('<i class="ph-fill ph-check-circle"></i> Scanner lokal mendeteksi ' + count + ' item! Silakan periksa & sesuaikan.') : '<i class="ph-fill ph-warning"></i> Tidak ada item terdeteksi. Silakan ketik manual.', count ? 'success' : 'info');
       } else {
-        showToast(count ? ('✨ AI OCR mendeteksi ' + count + ' item! Silakan periksa & sesuaikan.') : '⚠️ Tidak ada item terdeteksi. Silakan ketik manual.', count ? 'success' : 'info');
+        showToast(count ? ('<i class="ph-fill ph-sparkle"></i> AI OCR mendeteksi ' + count + ' item! Silakan periksa & sesuaikan.') : '<i class="ph-fill ph-warning"></i> Tidak ada item terdeteksi. Silakan ketik manual.', count ? 'success' : 'info');
       }
       draw();
     } catch (err) {
@@ -2429,7 +2442,7 @@ function renderHist() {
               ? `<span class="tag" style="background:var(--pink);color:#fff;">Paid by ${esc(r.paid_by)}</span>` 
               : (r.is_split ? '<span class="tag">SPLIT</span>' : '<span class="tag alt">SOLO</span>')}
             <div style="color:var(--mute);font-size:0.85rem;margin-top:2px;">
-              ${r.date} · ${CAT_ICONS[r.category] || '🏷️'} ${esc(r.category)}
+              ${r.date} · <i class="ph-fill ph-${CAT_ICONS[r.category] || 'tag'}"></i> ${esc(r.category)}
             </div>
           </div>
           <div style="text-align:right;">
@@ -2447,14 +2460,14 @@ function renderHist() {
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
-          <button class="ghost copy-btn" data-id="${r.id}" style="font-size:13px;padding:4px 10px;">📋 Copy Breakdown</button>
+          <button class="ghost copy-btn" data-id="${r.id}" style="font-size:13px;padding:4px 10px;"><i class="ph-fill ph-clipboard-text"></i> Copy Breakdown</button>
           <div style="display:flex;gap:6px;">
-            <button class="ghost ed" data-id="${r.id}" style="font-size:13px;">✏️ Edit</button>
-            <button class="ghost del danger" data-id="${r.id}" style="font-size:13px;">✕ Delete</button>
+            <button class="ghost ed" data-id="${r.id}" style="font-size:13px;"><i class="ph-fill ph-pencil-simple"></i> Edit</button>
+            <button class="ghost del danger" data-id="${r.id}" style="font-size:13px;"><i class="ph-fill ph-x"></i> Delete</button>
           </div>
         </div>
       </div>
-    `).join('') : '<div class="card" style="text-align:center;padding:36px;color:var(--mute);"><span style="font-size:2.5rem;display:block;margin-bottom:8px;">🧾</span>No receipts found in this category.</div>'}
+    `).join('') : '<div class="card" style="text-align:center;padding:36px;color:var(--mute);"><span style="font-size:2.5rem;display:block;margin-bottom:8px;"><i class="ph-fill ph-receipt"></i></span>No receipts found in this category.</div>'}
   `;
 
   bindTopBarEvents();
@@ -2472,8 +2485,8 @@ function renderHist() {
     const paidBy = r.paid_by || 'Me';
     const isFriendPaid = paidBy !== 'Me';
     const txt = isFriendPaid
-      ? `🧾 Struk: ${r.merchant} (${r.date})\nDibayar oleh: ${paidBy}\nTotal Struk: ${rp(r.total)}\nBagianku (Aku utang ke ${paidBy}): ${rp(r.my_share)}\nDicatat via SplitWoi! ⚡`
-      : `🧾 Struk: ${r.merchant} (${r.date})\nDibayar oleh: Me\nTotal: ${rp(r.total)}\nBagianku: ${rp(r.my_share)}\nDicatat via SplitWoi! ⚡`;
+      ? `<i class="ph-fill ph-receipt"></i> Struk: ${r.merchant} (${r.date})\nDibayar oleh: ${paidBy}\nTotal Struk: ${rp(r.total)}\nBagianku (Aku utang ke ${paidBy}): ${rp(r.my_share)}\nDicatat via SplitWoi! <i class="ph-fill ph-lightning"></i>`
+      : `<i class="ph-fill ph-receipt"></i> Struk: ${r.merchant} (${r.date})\nDibayar oleh: Me\nTotal: ${rp(r.total)}\nBagianku: ${rp(r.my_share)}\nDicatat via SplitWoi! <i class="ph-fill ph-lightning"></i>`;
     navigator.clipboard.writeText(txt);
     showToast('Breakdown copied to clipboard!', 'success');
   });
@@ -2540,12 +2553,12 @@ async function people() {
       <div class="card" style="background:var(--acc);color:#111;margin:0;padding:16px;">
         <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">FRIENDS OWE YOU</span>
         <b class="mono" style="font-size:1.55rem;display:block;margin-top:4px;">${rp(totalTheyOwe)}</b>
-        <small style="font-size:0.8rem;color:#333;">Money to collect 🤝</small>
+        <small style="font-size:0.8rem;color:#333;">Money to collect <i class="ph-fill ph-handshake"></i></small>
       </div>
       <div class="card" style="background:var(--card);border:2px solid var(--pink);margin:0;padding:16px;">
         <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--pink);">YOU OWE FRIENDS</span>
         <b class="mono" style="font-size:1.55rem;display:block;margin-top:4px;color:var(--pink);">${rp(totalIOwe)}</b>
-        <small style="font-size:0.8rem;color:var(--mute);">Money to pay back 💳</small>
+        <small style="font-size:0.8rem;color:var(--mute);">Money to pay back <i class="ph-fill ph-credit-card"></i></small>
       </div>
     </div>
 
@@ -2576,12 +2589,12 @@ async function people() {
           let badge = '';
           if (fNet > 0) badge = `<span style="color:#10b981;font-size:11px;font-weight:800;">+${rp(fNet)}</span>`;
           else if (fNet < 0) badge = `<span style="color:var(--pink);font-size:11px;font-weight:800;">-${rp(Math.abs(fNet))}</span>`;
-          else badge = `<span style="color:var(--mute);font-size:11px;">✓ even</span>`;
+          else badge = `<span style="color:var(--mute);font-size:11px;"><i class="ph-fill ph-check"></i> even</span>`;
           return `
             <span class="chip" style="display:inline-flex;align-items:center;gap:8px;">
-              <span>👤 ${esc(f.name)}</span>
+              <span><i class="ph-fill ph-user"></i> ${esc(f.name)}</span>
               ${badge}
-              <button class="ghost fd danger" data-id="${f.id}" style="padding:0;font-size:13px;" title="Remove friend">✕</button>
+              <button class="ghost fd danger" data-id="${f.id}" style="padding:0;font-size:13px;" title="Remove friend"><i class="ph-fill ph-x"></i></button>
             </span>
           `;
         }).join('')}
@@ -2592,24 +2605,24 @@ async function people() {
     ${iOweDebts.length ? `
       <div class="card anim-pop" style="border:2px solid var(--pink);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3 style="margin:0;color:var(--pink);">💳 Debts You Owe</h3>
+          <h3 style="margin:0;color:var(--pink);"><i class="ph-fill ph-credit-card"></i> Debts You Owe</h3>
           <span class="tag" style="background:var(--pink);color:#fff;">${iOweDebts.filter(d => d.amount > d.paid).length} pending</span>
         </div>
         ${iOweDebts.map(d => {
           const left = d.amount - d.paid;
-          const msg = `Hi ${d.friend}! Aku mau/udah transfer bagianku sebesar ${rp(left)} untuk ${d.merchant}. Tolong dicek ya! Makasih 🙏`;
+          const msg = `Hi ${d.friend}! Aku mau/udah transfer bagianku sebesar ${rp(left)} untuk ${d.merchant}. Tolong dicek ya! Makasih <i class="ph-fill ph-hands-praying"></i>`;
           return `
             <div class="li">
               <div>
                 <b style="font-size:1.1rem;color:var(--pink);">You owe ${esc(d.friend)}</b>
                 <div style="color:var(--mute);font-size:0.85rem;">For: <b>${esc(d.merchant)}</b></div>
-                ${left > 0 ? `<b class="mono" style="color:var(--pink);font-size:1.15rem;">${rp(left)}</b> <small style="color:var(--mute);">of ${rp(d.amount)}</small>` : '<span style="color:#10b981;font-weight:700;">✓ Fully Paid Up</span>'}
+                ${left > 0 ? `<b class="mono" style="color:var(--pink);font-size:1.15rem;">${rp(left)}</b> <small style="color:var(--mute);">of ${rp(d.amount)}</small>` : '<span style="color:#10b981;font-weight:700;"><i class="ph-fill ph-check"></i> Fully Paid Up</span>'}
               </div>
               ${left > 0 ? `
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                   <button class="ghost part" data-id="${d.id}" style="border:1.5px solid var(--line);border-radius:99px;font-size:12px;padding:5px 12px;">Partial</button>
-                  <button class="acc full" data-id="${d.id}" style="padding:6px 14px;font-size:13px;background:var(--pink);color:#fff;">I Paid ✓</button>
-                  <a class="btn cyan" style="padding:6px 12px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp 💬</a>
+                  <button class="acc full" data-id="${d.id}" style="padding:6px 14px;font-size:13px;background:var(--pink);color:#fff;">I Paid <i class="ph-fill ph-check"></i></button>
+                  <a class="btn cyan" style="padding:6px 12px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp <i class="ph-fill ph-chat-circle"></i></a>
                 </div>
               ` : ''}
             </div>
@@ -2622,24 +2635,24 @@ async function people() {
     ${theyOweDebts.length ? `
       <div class="card anim-pop">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <h3 style="margin:0;">🤝 Who Owes You</h3>
+          <h3 style="margin:0;"><i class="ph-fill ph-handshake"></i> Who Owes You</h3>
           <span class="tag alt">${theyOweDebts.filter(d => d.amount > d.paid).length} pending</span>
         </div>
         ${theyOweDebts.map(d => {
           const left = d.amount - d.paid;
-          const msg = `Hi ${d.friend}! Friendly reminder for our shared bill at ${d.merchant}: your share is ${rp(left)}. Let me know when you've transferred ya! 🙏`;
+          const msg = `Hi ${d.friend}! Friendly reminder for our shared bill at ${d.merchant}: your share is ${rp(left)}. Let me know when you've transferred ya! <i class="ph-fill ph-hands-praying"></i>`;
           return `
             <div class="li">
               <div>
                 <b style="font-size:1.1rem;">${esc(d.friend)}</b>
                 <div style="color:var(--mute);font-size:0.85rem;">For: <b>${esc(d.merchant)}</b></div>
-                ${left > 0 ? `<b class="mono" style="color:#10b981;font-size:1.15rem;">${rp(left)}</b> <small style="color:var(--mute);">of ${rp(d.amount)}</small>` : '<span style="color:#10b981;font-weight:700;">✓ Fully Paid Up</span>'}
+                ${left > 0 ? `<b class="mono" style="color:#10b981;font-size:1.15rem;">${rp(left)}</b> <small style="color:var(--mute);">of ${rp(d.amount)}</small>` : '<span style="color:#10b981;font-weight:700;"><i class="ph-fill ph-check"></i> Fully Paid Up</span>'}
               </div>
               ${left > 0 ? `
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                   <button class="ghost part" data-id="${d.id}" style="border:1.5px solid var(--line);border-radius:99px;font-size:12px;padding:5px 12px;">Partial</button>
-                  <button class="acc full" data-id="${d.id}" style="padding:6px 14px;font-size:13px;">Paid ✓</button>
-                  <a class="btn cyan" style="padding:6px 12px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp 💬</a>
+                  <button class="acc full" data-id="${d.id}" style="padding:6px 14px;font-size:13px;">Paid <i class="ph-fill ph-check"></i></button>
+                  <a class="btn cyan" style="padding:6px 12px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp <i class="ph-fill ph-chat-circle"></i></a>
                 </div>
               ` : ''}
             </div>
@@ -2650,7 +2663,7 @@ async function people() {
 
     ${!iOweDebts.length && !theyOweDebts.length ? `
       <div class="card" style="text-align:center;padding:32px 16px;color:var(--mute);">
-        <span style="font-size:2.5rem;display:block;margin-bottom:8px;">✨</span>
+        <span style="font-size:2.5rem;display:block;margin-bottom:8px;"><i class="ph-fill ph-sparkle"></i></span>
         <b style="font-size:1.05rem;color:var(--ink);display:block;margin-bottom:4px;">No Debts Recorded</b>
         Zero drama in your friend circle! Split a receipt or add a quick IOU to begin.
       </div>
@@ -2687,7 +2700,7 @@ async function people() {
     playSfx('cash');
     fireConfetti();
     await api(`debts/${btn.dataset.id}/pay`, 'POST', {});
-    showToast('Payment settled! 🎉', 'success');
+    showToast('Payment settled! <i class="ph-fill ph-confetti"></i>', 'success');
     people();
   });
 
@@ -2712,19 +2725,19 @@ function openQuickIouModal() {
   modal.innerHTML = `
     <div class="vault-modal anim-pop" style="max-width:440px;padding:24px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-        <h3 style="margin:0;">📝 Quick IOU / Debt</h3>
-        <button class="icon-btn" id="close-iou-modal">✕</button>
+        <h3 style="margin:0;"><i class="ph-fill ph-note-pencil"></i> Quick IOU / Debt</h3>
+        <button class="icon-btn" id="close-iou-modal"><i class="ph-fill ph-x"></i></button>
       </div>
 
       <label>Who is involved?</label>
       <select id="iou-friend" style="margin-top:4px;">
-        ${friends.map(f => `<option value="${esc(f.name)}">👤 ${esc(f.name)}</option>`).join('')}
+        ${friends.map(f => `<option value="${esc(f.name)}"><i class="ph-fill ph-user"></i> ${esc(f.name)}</option>`).join('')}
       </select>
 
       <label style="margin-top:10px;">Who owes who?</label>
       <div class="chips" style="margin:4px 0 12px;">
-        <button type="button" class="chip on" id="iou-dir-i-owe" data-dir="i_owe">💳 I Owe Friend</button>
-        <button type="button" class="chip" id="iou-dir-they-owe" data-dir="they_owe">🤝 Friend Owes Me</button>
+        <button type="button" class="chip on" id="iou-dir-i-owe" data-dir="i_owe"><i class="ph-fill ph-credit-card"></i> I Owe Friend</button>
+        <button type="button" class="chip" id="iou-dir-they-owe" data-dir="they_owe"><i class="ph-fill ph-handshake"></i> Friend Owes Me</button>
       </div>
 
       <label>Amount (Rp)</label>
@@ -2850,19 +2863,19 @@ function renderAdminGate() {
     <div class="vault-overlay">
       <div class="vault-modal gate-box anim-pop">
         <div style="position:absolute;top:16px;right:16px;display:flex;gap:6px;">
-          <button class="icon-btn" id="gate-thm-btn" title="Toggle Theme">${currentTheme === 'dark' ? '☀️' : '🌙'}</button>
-          <button class="icon-btn" id="gate-close-btn" title="Close">✕</button>
+          <button class="icon-btn" id="gate-thm-btn" title="Toggle Theme">${currentTheme === 'dark' ? '<i class="ph-fill ph-sun"></i>' : '<i class="ph-fill ph-moon"></i>'}</button>
+          <button class="icon-btn" id="gate-close-btn" title="Close"><i class="ph-fill ph-x"></i></button>
         </div>
-        <span class="gate-icon">🔒</span>
+        <span class="gate-icon"><i class="ph-fill ph-lock"></i></span>
         <h2 style="margin:0 0 6px;">Master System Vault</h2>
         <p style="color:var(--mute);font-size:0.9rem;margin:0 0 16px;">Restricted access. Enter security passkey to continue.</p>
         <div id="gate-err"></div>
         <div class="gate-input-wrap">
           <input class="gate-input" id="adm-key-input" type="password" placeholder="ENTER PASSKEY">
-          <button class="gate-eye-btn" id="adm-toggle-eye" type="button" title="Show/Hide passkey">👁️</button>
+          <button class="gate-eye-btn" id="adm-toggle-eye" type="button" title="Show/Hide passkey"><i class="ph-fill ph-eye"></i></button>
         </div>
         <div style="display:flex;gap:10px;margin-top:14px;">
-          <button class="acc" id="adm-unlock" style="flex:1;">Unlock Vault ⚡</button>
+          <button class="acc" id="adm-unlock" style="flex:1;">Unlock Vault <i class="ph-fill ph-lightning"></i></button>
         </div>
         <p style="color:var(--mute);font-size:0.78rem;margin:16px 0 0;"><small>Default passkey: <code>splitwoi#admin</code></small></p>
       </div>
@@ -2892,7 +2905,7 @@ function renderAdminGate() {
       loadAndRenderAdmin();
     } catch (e) {
       playSfx('click');
-      $('#gate-err').innerHTML = `<div class="toast error" style="margin-bottom:12px;display:flex;">⚠️ ${esc(e.message)}</div>`;
+      $('#gate-err').innerHTML = `<div class="toast error" style="margin-bottom:12px;display:flex;"><i class="ph-fill ph-warning"></i> ${esc(e.message)}</div>`;
     }
   };
 }
@@ -2927,23 +2940,23 @@ function renderAdminDashboard() {
         <!-- Vault Header -->
         <div class="vault-header">
           <div class="vault-title">
-            <span>🔒 Admin Vault</span>
+            <span><i class="ph-fill ph-lock"></i> Admin Vault</span>
             <span class="vault-status-pill">● System Live</span>
           </div>
           <div class="vault-header-actions">
-            <button class="icon-btn" id="adm-refresh-btn" title="Refresh all data from database">🔄</button>
-            <button class="icon-btn" id="adm-thm-btn" title="Toggle Light/Dark Theme">${currentTheme === 'dark' ? '☀️' : '🌙'}</button>
-            <button class="icon-btn" id="adm-snd-btn" title="Toggle Sound">${soundEnabled ? '🔊' : '🔇'}</button>
-            <button class="vault-panic-btn" id="panic-btn">✕ Lock & Hide (ESC)</button>
+            <button class="icon-btn" id="adm-refresh-btn" title="Refresh all data from database"><i class="ph-fill ph-arrows-clockwise"></i></button>
+            <button class="icon-btn" id="adm-thm-btn" title="Toggle Light/Dark Theme">${currentTheme === 'dark' ? '<i class="ph-fill ph-sun"></i>' : '<i class="ph-fill ph-moon"></i>'}</button>
+            <button class="icon-btn" id="adm-snd-btn" title="Toggle Sound">${soundEnabled ? '<i class="ph-fill ph-speaker-high"></i>' : '<i class="ph-fill ph-speaker-slash"></i>'}</button>
+            <button class="vault-panic-btn" id="panic-btn"><i class="ph-fill ph-x"></i> Lock & Hide (ESC)</button>
           </div>
         </div>
 
         <!-- Navigation Tabs -->
         <div class="vault-tabs">
-          <button class="vault-tab ${vaultTab === 'overview' ? 'on' : ''}" id="vtab-overview">📊 Overview</button>
-          <button class="vault-tab ${vaultTab === 'users' ? 'on' : ''}" id="vtab-users">👥 Users (${adminUsersCache.length || users.length})</button>
-          <button class="vault-tab ${vaultTab === 'recs' ? 'on' : ''}" id="vtab-recs">🧾 Receipts (${recs.length})</button>
-          <button class="vault-tab ${vaultTab === 'tools' ? 'on' : ''}" id="vtab-tools">⚙️ Tools & Backup</button>
+          <button class="vault-tab ${vaultTab === 'overview' ? 'on' : ''}" id="vtab-overview"><i class="ph-fill ph-chart-bar"></i> Overview</button>
+          <button class="vault-tab ${vaultTab === 'users' ? 'on' : ''}" id="vtab-users"><i class="ph-fill ph-users"></i> Users (${adminUsersCache.length || users.length})</button>
+          <button class="vault-tab ${vaultTab === 'recs' ? 'on' : ''}" id="vtab-recs"><i class="ph-fill ph-receipt"></i> Receipts (${recs.length})</button>
+          <button class="vault-tab ${vaultTab === 'tools' ? 'on' : ''}" id="vtab-tools"><i class="ph-fill ph-gear"></i> Tools & Backup</button>
         </div>
 
         <!-- Tab Content -->
@@ -2979,28 +2992,28 @@ function renderVaultOverview(s) {
   return `
     <div class="vault-overview-grid">
       <div class="vault-metric-box">
-        <span class="metric-icon">👥</span>
+        <span class="metric-icon"><i class="ph-fill ph-users"></i></span>
         <span class="metric-label">Registered Users</span>
         <span class="metric-val">${s.usersCount}</span>
         <span class="metric-sub">People with an active account on SplitWoi</span>
       </div>
 
       <div class="vault-metric-box">
-        <span class="metric-icon">🧾</span>
+        <span class="metric-icon"><i class="ph-fill ph-receipt"></i></span>
         <span class="metric-label">Receipts Tracked</span>
         <span class="metric-val">${s.receiptsCount}</span>
         <span class="metric-sub">Processed and split across members</span>
       </div>
 
       <div class="vault-metric-box">
-        <span class="metric-icon">💰</span>
+        <span class="metric-icon"><i class="ph-fill ph-coins"></i></span>
         <span class="metric-label">Total Volume</span>
         <span class="metric-val">${rp(s.totalVolume)}</span>
         <span class="metric-sub">Total expense turnover recorded</span>
       </div>
 
       <div class="vault-metric-box">
-        <span class="metric-icon">⏳</span>
+        <span class="metric-icon"><i class="ph-fill ph-hourglass"></i></span>
         <span class="metric-label">Pending Debts</span>
         <span class="metric-val" style="color:var(--pink);">${rp(s.unpaidDebts)}</span>
         <span class="metric-sub">Currently waiting to be settled up</span>
@@ -3008,22 +3021,22 @@ function renderVaultOverview(s) {
     </div>
 
     <!-- System Health Bar -->
-    <h3 style="margin:24px 0 10px;font-size:1.1rem;">⚡ System Diagnostics</h3>
+    <h3 style="margin:24px 0 10px;font-size:1.1rem;"><i class="ph-fill ph-lightning"></i> System Diagnostics</h3>
     <div class="vault-health-bar">
       <div class="vault-health-item">
-        <small>⏱️ Server Uptime</small>
+        <small><i class="ph-fill ph-timer"></i> Server Uptime</small>
         <b>${uptimeH}h ${uptimeM}m</b>
       </div>
       <div class="vault-health-item">
-        <small>📦 Database</small>
+        <small><i class="ph-fill ph-package"></i> Database</small>
         <b>snapsplit.db (${Math.round(s.dbSize / 1024)} KB)</b>
       </div>
       <div class="vault-health-item">
-        <small>🚀 Runtime</small>
+        <small><i class="ph-fill ph-rocket"></i> Runtime</small>
         <b>Node ${s.nodeVersion}</b>
       </div>
       <div class="vault-health-item">
-        <small>🔍 OCR Engine</small>
+        <small><i class="ph-fill ph-magnifying-glass"></i> OCR Engine</small>
         <b>${s.aiScanEnabled ? 'Claude AI + Tesseract' : 'Tesseract Client'}</b>
       </div>
     </div>
@@ -3041,7 +3054,7 @@ function renderVaultUsers(users) {
 
   return `
     <div class="vault-search-box">
-      <span class="vault-search-icon">🔍</span>
+      <span class="vault-search-icon"><i class="ph-fill ph-magnifying-glass"></i></span>
       <input id="adm-user-search" value="${esc(userSearchQuery)}" placeholder="Search user by name or email...">
     </div>
 
@@ -3063,12 +3076,12 @@ function renderVaultUsers(users) {
               <span class="vault-mini-tag"> ${u.receipts_count} receipts</span>
               <span class="vault-mini-tag"> ${rp(u.total_spent)} spent</span>
               <span class="vault-mini-tag"> ${u.friends_count} friends</span>
-              ${u.debts_owed > 0 ? `<span class="vault-mini-tag" style="color:var(--pink);border-color:var(--pink);"> ${rp(u.debts_owed)} owed to them</span>` : '<span class="vault-mini-tag" style="color:#10b981;">✓ Debts clear</span>'}
+              ${u.debts_owed > 0 ? `<span class="vault-mini-tag" style="color:var(--pink);border-color:var(--pink);"> ${rp(u.debts_owed)} owed to them</span>` : '<span class="vault-mini-tag" style="color:#10b981;"><i class="ph-fill ph-check"></i> Debts clear</span>'}
             </div>
           </div>
           <div class="vault-user-actions">
-            <button class="btn acc adm-reset" data-id="${u.id}" data-name="${esc(u.name)}" style="padding:6px 14px;font-size:12px;">🔑 Reset PW</button>
-            <button class="ghost adm-del danger" data-id="${u.id}" data-name="${esc(u.name)}" style="padding:6px 10px;font-size:12px;">🗑️ Delete</button>
+            <button class="btn acc adm-reset" data-id="${u.id}" data-name="${esc(u.name)}" style="padding:6px 14px;font-size:12px;"><i class="ph-fill ph-key"></i> Reset PW</button>
+            <button class="ghost adm-del danger" data-id="${u.id}" data-name="${esc(u.name)}" style="padding:6px 10px;font-size:12px;"><i class="ph-fill ph-trash"></i> Delete</button>
           </div>
         </div>
       `;
@@ -3086,11 +3099,11 @@ function renderVaultReceipts(recs) {
 
   return `
     <div class="vault-search-box">
-      <span class="vault-search-icon">🔍</span>
+      <span class="vault-search-icon"><i class="ph-fill ph-magnifying-glass"></i></span>
       <input id="adm-rec-search" value="${esc(recSearchQuery)}" placeholder="Search by merchant, user name, or category...">
     </div>
 
-    <button class="btn acc" id="adm-xl-recs-btn" style="width:100%;margin-bottom:12px;">📊 Export ${filtered.length} receipts to Excel</button>
+    <button class="btn acc" id="adm-xl-recs-btn" style="width:100%;margin-bottom:12px;"><i class="ph-fill ph-chart-bar"></i> Export ${filtered.length} receipts to Excel</button>
 
     ${filtered.length ? filtered.map(r => `
       <div class="card" style="padding:14px 18px;margin-bottom:10px;">
@@ -3099,7 +3112,7 @@ function renderVaultReceipts(recs) {
             <b style="font-size:1.05rem;">${esc(r.merchant)}</b>
             <span class="tag ${r.is_split ? '' : 'alt'}">${r.is_split ? 'SPLIT' : 'SOLO'}</span>
             <div style="color:var(--mute);font-size:0.83rem;margin-top:2px;">
-              ${CAT_ICONS[r.category] || '🏷️'} ${esc(r.category)} · ${r.date} · Logged by <b>${esc(r.user_name || 'User #' + r.user_id)}</b>
+              <i class="ph-fill ph-${CAT_ICONS[r.category] || 'tag'}"></i> ${esc(r.category)} · ${r.date} · Logged by <b>${esc(r.user_name || 'User #' + r.user_id)}</b>
             </div>
           </div>
           <div style="text-align:right;">
@@ -3125,19 +3138,19 @@ function renderVaultTools(s) {
       <!-- Backup Card -->
       <div class="card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">
         <div>
-          <span style="font-size:2rem;display:block;margin-bottom:8px;">💾</span>
+          <span style="font-size:2rem;display:block;margin-bottom:8px;"><i class="ph-fill ph-floppy-disk"></i></span>
           <h3 style="margin:0 0 6px;">Database Backup & Export</h3>
           <p style="color:var(--mute);font-size:0.88rem;margin:0 0 16px;">
             Export all users, receipts, friends, and debts into a standardized JSON snapshot file.
           </p>
         </div>
-        <button class="btn acc" id="adm-export-btn" style="width:100%;">📥 Download Full Backup</button>
+        <button class="btn acc" id="adm-export-btn" style="width:100%;"><i class="ph-fill ph-download-simple"></i> Download Full Backup</button>
       </div>
 
       <!-- Excel Export Card -->
       <div class="card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">
         <div>
-          <span style="font-size:2rem;display:block;margin-bottom:8px;">📊</span>
+          <span style="font-size:2rem;display:block;margin-bottom:8px;"><i class="ph-fill ph-chart-bar"></i></span>
           <h3 style="margin:0 0 6px;">Export to Excel</h3>
           <p style="color:var(--mute);font-size:0.88rem;margin:0 0 12px;">
             Download all users' receipts as an .xlsx spreadsheet (Summary, Receipts, Items, Users). Optionally filter by date.
@@ -3147,19 +3160,19 @@ function renderVaultTools(s) {
             <div style="min-width:0;"><label>To</label><input id="adm-xl-to" type="date" style="margin:4px 0 0;"></div>
           </div>
         </div>
-        <button class="btn acc" id="adm-xl-btn" style="width:100%;">📊 Export to Excel</button>
+        <button class="btn acc" id="adm-xl-btn" style="width:100%;"><i class="ph-fill ph-chart-bar"></i> Export to Excel</button>
       </div>
 
       <!-- Cleanup Card -->
       <div class="card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">
         <div>
-          <span style="font-size:2rem;display:block;margin-bottom:8px;">🧹</span>
+          <span style="font-size:2rem;display:block;margin-bottom:8px;"><i class="ph-fill ph-broom"></i></span>
           <h3 style="margin:0 0 6px;">Session Cleanup</h3>
           <p style="color:var(--mute);font-size:0.88rem;margin:0 0 16px;">
             Purge stale or orphaned login session tokens from SQLite to free up memory and storage.
           </p>
         </div>
-        <button class="btn ghost danger" id="adm-clean-sessions-btn" style="width:100%;border:2px solid var(--line);">🧹 Clean Stale Sessions</button>
+        <button class="btn ghost danger" id="adm-clean-sessions-btn" style="width:100%;border:2px solid var(--line);"><i class="ph-fill ph-broom"></i> Clean Stale Sessions</button>
       </div>
     </div>
   `;
@@ -3279,7 +3292,7 @@ async function exportAdminExcel(recs, label) {
 async function runAdminExcel(btn, recs, label) {
   if (!recs.length) { showToast('No receipts to export', 'error'); return; }
   const old = btn.innerHTML;
-  btn.disabled = true; btn.innerHTML = '⏳ Building Excel...';
+  btn.disabled = true; btn.innerHTML = '<i class="ph-fill ph-hourglass"></i> Building Excel...';
   try {
     await exportAdminExcel(recs, label);
     showToast(`Exported ${recs.length} receipts to Excel`, 'success');
