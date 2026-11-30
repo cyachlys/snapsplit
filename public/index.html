@@ -1096,6 +1096,141 @@ nav a.on { color: #111 !important; }
   .home-card .debt-right b { font-size: 0.92rem !important; }
   .home-card .debt-right .btn { padding: 5px 10px !important; font-size: 12px !important; }
 }
+@media (max-width: 600px) {
+  main { padding-left: 12px; padding-right: 12px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  /* Mobile Floating Bottom Nav */
+  nav {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 440px;
+    padding: 6px;
+    gap: 4px;
+    border-radius: 99px;
+    justify-content: space-between;
+  }
+  nav a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px;
+    font-size: 11px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  nav a i {
+    font-size: 18px;
+  }
+
+  /* Shared Page Header & Chips */
+  .page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .page-head h2 {
+    font-size: 1.35rem;
+    margin: 0;
+  }
+  .page-head-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .chip {
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
+
+  /* Scan / Receipt Form Mobile */
+  .form-2col {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .split-summary-box {
+    padding: 12px;
+  }
+  .split-member-pill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 6px 0;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+  }
+
+  /* History Page Mobile */
+  .hist-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    margin-bottom: 12px !important;
+  }
+  .hist-chips::-webkit-scrollbar { display: none; }
+  .hist-chips .chip { flex-shrink: 0; }
+  .ticket {
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .ticket-top {
+    gap: 10px;
+  }
+  .ticket-actions {
+    gap: 6px;
+  }
+  .ticket-actions .ghost {
+    padding: 5px 8px !important;
+    font-size: 12.5px !important;
+  }
+
+  /* People Page Mobile */
+  .balance-grid {
+    gap: 10px !important;
+    margin-bottom: 12px !important;
+  }
+  .balance-grid .card {
+    padding: 12px !important;
+    border-radius: 14px;
+  }
+  .balance-grid .balance-amt {
+    font-size: 1.15rem !important;
+    overflow-wrap: anywhere;
+  }
+  .friend-add-row .acc {
+    padding: 11px 14px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .debt-li {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .debt-actions {
+    width: 100%;
+    justify-content: stretch !important;
+  }
+  .debt-actions > * {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
+  }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 </head>
@@ -1348,7 +1483,7 @@ const api = async (u, m = 'GET', b = null, headers = {}) => {
 };
 
 const CATS = ['Food', 'Transport', 'Shopping', 'Fun', 'Bills', 'Other'];
-const CAT_ICONS = { Food: 'hamburger', Transport: 'taxi', Shopping: 'shopping-bag', Fun: 'game-controller', Bills: 'lightbulb', Other: 'package' };
+const CAT_ICONS = { Food: '', Transport: '', Shopping: '', Fun: '', Bills: '', Other: '' };
 
 let me = null, friends = [], draft = null;
 
@@ -1970,13 +2105,13 @@ function draw() {
 
   app.innerHTML = `
     ${renderTopBar()}
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap;">
+    <div class="page-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;flex-wrap:wrap;">
       <h2 style="margin:0;">${d.id ? '<i class="ph-fill ph-pencil-simple"></i> Edit Receipt' : '<i class="ph-fill ph-camera"></i> New Receipt'}</h2>
-      <div style="display:flex;gap:6px;align-items:center;">
+      <div class="page-head-actions" style="display:flex;gap:6px;align-items:center;">
         <button id="btn-ai-key" class="ghost" style="padding:7px 12px;font-size:13px;border-radius:10px;" title="Set Google Gemini API Key">
           ${localStorage.getItem('splitwoi_gemini_key') ? '<i class="ph-fill ph-key"></i> Gemini Key: Active' : '<i class="ph-fill ph-gear"></i> AI Key'}
         </button>
-        <label class="btn acc" style="padding:8px 16px;font-size:14px;cursor:pointer;">
+        <label class="btn acc" style="padding:8px 14px;font-size:13.5px;cursor:pointer;white-space:nowrap;">
           <span><i class="ph-fill ph-camera"></i> Auto-Scan OCR</span>
           <input id="f" type="file" accept="image/*" hidden>
         </label>
@@ -2042,7 +2177,7 @@ function draw() {
         <div>
           <label>Category</label>
           <select id="c">
-            ${CATS.map(c => `<option ${c === d.category ? 'selected' : ''}>${CAT_ICONS[c] || ''} ${c}</option>`).join('')}
+            ${CATS.map(c => `<option value="${c}" ${c === d.category ? 'selected' : ''}>${c}</option>`).join('')}
           </select>
         </div>
       </div>
@@ -2419,13 +2554,13 @@ function renderHist() {
 
   app.innerHTML = `
     ${renderTopBar()}
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div class="page-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;">
       <h2 style="margin:0;">Receipts History</h2>
-      <a class="btn acc" style="padding:8px 18px;font-size:14px;" href="#new">+ New</a>
+      <a class="btn acc" style="padding:8px 16px;font-size:13.5px;white-space:nowrap;" href="#new">+ New</a>
     </div>
 
     <!-- Filter chips -->
-    <div class="chips" style="margin-bottom:16px;">
+    <div class="chips hist-chips" style="margin-bottom:16px;">
       <button class="chip ${historyFilter === 'all' ? 'on' : ''}" id="hf-all">All (${receiptCache.length})</button>
       <button class="chip ${historyFilter === 'i_owe' ? 'on' : ''}" id="hf-i-owe">I Owe</button>
       <button class="chip ${historyFilter === 'they_owe' ? 'on' : ''}" id="hf-they-owe">They Owe</button>
@@ -2435,19 +2570,21 @@ function renderHist() {
 
     ${filtered.length ? filtered.map(r => `
       <div class="ticket">
-        <div style="display:flex;justify-content:space-between;align-items:start;">
-          <div>
-            <b style="font-size:1.15rem;">${esc(r.merchant)}</b>
-            ${r.paid_by && r.paid_by !== 'Me' 
-              ? `<span class="tag" style="background:var(--pink);color:#fff;">Paid by ${esc(r.paid_by)}</span>` 
-              : (r.is_split ? '<span class="tag">SPLIT</span>' : '<span class="tag alt">SOLO</span>')}
-            <div style="color:var(--mute);font-size:0.85rem;margin-top:2px;">
+        <div class="ticket-top" style="display:flex;justify-content:space-between;align-items:start;gap:12px;">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <b style="font-size:1.1rem;word-break:break-word;">${esc(r.merchant)}</b>
+              ${r.paid_by && r.paid_by !== 'Me' 
+                ? `<span class="tag" style="background:var(--pink);color:#fff;margin-left:0;">Paid by ${esc(r.paid_by)}</span>` 
+                : (r.is_split ? '<span class="tag" style="margin-left:0;">SPLIT</span>' : '<span class="tag alt" style="margin-left:0;">SOLO</span>')}
+            </div>
+            <div style="color:var(--mute);font-size:0.85rem;margin-top:4px;">
               ${r.date} · <i class="ph-fill ph-${CAT_ICONS[r.category] || 'tag'}"></i> ${esc(r.category)}
             </div>
           </div>
-          <div style="text-align:right;">
-            <b class="mono" style="font-size:1.3rem;${r.paid_by && r.paid_by !== 'Me' ? 'color:var(--pink);' : ''}">${rp(r.my_share)}</b>
-            <div style="font-size:0.82rem;color:var(--mute);font-family:var(--mono);">
+          <div style="text-align:right;flex-shrink:0;">
+            <b class="mono" style="font-size:1.2rem;${r.paid_by && r.paid_by !== 'Me' ? 'color:var(--pink);' : ''}">${rp(r.my_share)}</b>
+            <div style="font-size:0.8rem;color:var(--mute);font-family:var(--mono);">
               ${r.paid_by && r.paid_by !== 'Me' ? `You owe ${esc(r.paid_by)}` : (r.is_split ? `of ${rp(r.total)}` : 'personal')}
             </div>
           </div>
@@ -2459,8 +2596,8 @@ function renderHist() {
           ${(r.items || []).length > 3 ? `<span style="color:var(--mute);">+${r.items.length - 3} more</span>` : ''}
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
-          <button class="ghost copy-btn" data-id="${r.id}" style="font-size:13px;padding:4px 10px;"><i class="ph-fill ph-clipboard-text"></i> Copy Breakdown</button>
+        <div class="ticket-actions" style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+          <button class="ghost copy-btn" data-id="${r.id}" style="font-size:13px;padding:4px 10px;"><i class="ph-fill ph-clipboard-text"></i> Copy</button>
           <div style="display:flex;gap:6px;">
             <button class="ghost ed" data-id="${r.id}" style="font-size:13px;"><i class="ph-fill ph-pencil-simple"></i> Edit</button>
             <button class="ghost del danger" data-id="${r.id}" style="font-size:13px;"><i class="ph-fill ph-x"></i> Delete</button>
@@ -2485,8 +2622,8 @@ function renderHist() {
     const paidBy = r.paid_by || 'Me';
     const isFriendPaid = paidBy !== 'Me';
     const txt = isFriendPaid
-      ? `<i class="ph-fill ph-receipt"></i> Struk: ${r.merchant} (${r.date})\nDibayar oleh: ${paidBy}\nTotal Struk: ${rp(r.total)}\nBagianku (Aku utang ke ${paidBy}): ${rp(r.my_share)}\nDicatat via SplitWoi! <i class="ph-fill ph-lightning"></i>`
-      : `<i class="ph-fill ph-receipt"></i> Struk: ${r.merchant} (${r.date})\nDibayar oleh: Me\nTotal: ${rp(r.total)}\nBagianku: ${rp(r.my_share)}\nDicatat via SplitWoi! <i class="ph-fill ph-lightning"></i>`;
+      ? `Struk: ${r.merchant} (${r.date})\nDibayar oleh: ${paidBy}\nTotal Struk: ${rp(r.total)}\nBagianku (Aku utang ke ${paidBy}): ${rp(r.my_share)}\nDicatat via SplitWoi!`
+      : `Struk: ${r.merchant} (${r.date})\nDibayar oleh: Me\nTotal: ${rp(r.total)}\nBagianku: ${rp(r.my_share)}\nDicatat via SplitWoi!`;
     navigator.clipboard.writeText(txt);
     showToast('Breakdown copied to clipboard!', 'success');
   });
@@ -2543,21 +2680,21 @@ async function people() {
 
   app.innerHTML = `
     ${renderTopBar()}
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+    <div class="page-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
       <h2 style="margin:0;">Friends & Debts</h2>
-      ${fr.length ? `<button class="btn acc" id="btn-quick-iou" style="padding:8px 16px;font-size:13.5px;">+ Quick IOU</button>` : ''}
+      ${fr.length ? `<button class="btn acc" id="btn-quick-iou" style="padding:8px 14px;font-size:13.5px;white-space:nowrap;">+ Quick IOU</button>` : ''}
     </div>
 
     <!-- Dual Balance Highlight Banner -->
-    <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
-      <div class="card" style="background:var(--acc);color:#111;margin:0;padding:16px;">
+    <div class="grid balance-grid" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div class="card" style="background:var(--acc);color:#111;margin:0;padding:16px;min-width:0;">
         <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;">FRIENDS OWE YOU</span>
-        <b class="mono" style="font-size:1.55rem;display:block;margin-top:4px;">${rp(totalTheyOwe)}</b>
+        <b class="mono balance-amt" style="font-size:1.55rem;display:block;margin-top:4px;">${rp(totalTheyOwe)}</b>
         <small style="font-size:0.8rem;color:#333;">Money to collect <i class="ph-fill ph-handshake"></i></small>
       </div>
-      <div class="card" style="background:var(--card);border:2px solid var(--pink);margin:0;padding:16px;">
+      <div class="card" style="background:var(--card);border:2px solid var(--pink);margin:0;padding:16px;min-width:0;">
         <span style="font-size:0.75rem;font-weight:800;text-transform:uppercase;color:var(--pink);">YOU OWE FRIENDS</span>
-        <b class="mono" style="font-size:1.55rem;display:block;margin-top:4px;color:var(--pink);">${rp(totalIOwe)}</b>
+        <b class="mono balance-amt" style="font-size:1.55rem;display:block;margin-top:4px;color:var(--pink);">${rp(totalIOwe)}</b>
         <small style="font-size:0.8rem;color:var(--mute);">Money to pay back <i class="ph-fill ph-credit-card"></i></small>
       </div>
     </div>
@@ -2578,9 +2715,9 @@ async function people() {
         <h3 style="margin:0;">Your Friend Circle</h3>
         <span style="font-size:0.82rem;color:var(--mute);">${fr.length} friends</span>
       </div>
-      <div style="display:flex;gap:8px;">
-        <input id="fn" placeholder="Add a friend's name (e.g. Alex, Steve)" style="margin:0;">
-        <button class="acc" id="fa">Add Friend</button>
+      <div class="friend-add-row" style="display:flex;gap:8px;align-items:center;">
+        <input id="fn" placeholder="Add a friend's name..." style="margin:0;flex:1;min-width:0;">
+        <button class="acc" id="fa" style="white-space:nowrap;flex-shrink:0;">Add Friend</button>
       </div>
       <div class="chips" style="margin-top:14px;">
         ${fr.map(f => {
@@ -2610,16 +2747,16 @@ async function people() {
         </div>
         ${iOweDebts.map(d => {
           const left = d.amount - d.paid;
-          const msg = `Hi ${d.friend}! Aku mau/udah transfer bagianku sebesar ${rp(left)} untuk ${d.merchant}. Tolong dicek ya! Makasih <i class="ph-fill ph-hands-praying"></i>`;
+          const msg = `Hi ${d.friend}! Aku mau/udah transfer bagianku sebesar ${rp(left)} untuk ${d.merchant}. Tolong dicek ya! Makasih`;
           return `
-            <div class="li">
+            <div class="li debt-li">
               <div>
-                <b style="font-size:1.1rem;color:var(--pink);">You owe ${esc(d.friend)}</b>
+                <b style="font-size:1.05rem;color:var(--pink);">You owe ${esc(d.friend)}</b>
                 <div style="color:var(--mute);font-size:0.85rem;">For: <b>${esc(d.merchant)}</b></div>
                 ${left > 0 ? `<b class="mono" style="color:var(--pink);font-size:1.15rem;">${rp(left)}</b> <small style="color:var(--mute);">of ${rp(d.amount)}</small>` : '<span style="color:#10b981;font-weight:700;"><i class="ph-fill ph-check"></i> Fully Paid Up</span>'}
               </div>
               ${left > 0 ? `
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                <div class="debt-actions" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                   <button class="ghost part" data-id="${d.id}" style="border:1.5px solid var(--line);border-radius:99px;font-size:12px;padding:5px 12px;">Partial</button>
                   <button class="acc full" data-id="${d.id}" style="padding:6px 14px;font-size:13px;background:var(--pink);color:#fff;">I Paid <i class="ph-fill ph-check"></i></button>
                   <a class="btn cyan" style="padding:6px 12px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp <i class="ph-fill ph-chat-circle"></i></a>
@@ -2640,16 +2777,16 @@ async function people() {
         </div>
         ${theyOweDebts.map(d => {
           const left = d.amount - d.paid;
-          const msg = `Hi ${d.friend}! Friendly reminder for our shared bill at ${d.merchant}: your share is ${rp(left)}. Let me know when you've transferred ya! <i class="ph-fill ph-hands-praying"></i>`;
+          const msg = `Hi ${d.friend}! Friendly reminder for our shared bill at ${d.merchant}: your share is ${rp(left)}. Let me know when you've transferred ya!`;
           return `
-            <div class="li">
+            <div class="li debt-li">
               <div>
-                <b style="font-size:1.1rem;">${esc(d.friend)}</b>
+                <b style="font-size:1.05rem;">${esc(d.friend)}</b>
                 <div style="color:var(--mute);font-size:0.85rem;">For: <b>${esc(d.merchant)}</b></div>
                 ${left > 0 ? `<b class="mono" style="color:#10b981;font-size:1.15rem;">${rp(left)}</b> <small style="color:var(--mute);">of ${rp(d.amount)}</small>` : '<span style="color:#10b981;font-weight:700;"><i class="ph-fill ph-check"></i> Fully Paid Up</span>'}
               </div>
               ${left > 0 ? `
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                <div class="debt-actions" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                   <button class="ghost part" data-id="${d.id}" style="border:1.5px solid var(--line);border-radius:99px;font-size:12px;padding:5px 12px;">Partial</button>
                   <button class="acc full" data-id="${d.id}" style="padding:6px 14px;font-size:13px;">Paid <i class="ph-fill ph-check"></i></button>
                   <a class="btn cyan" style="padding:6px 12px;font-size:13px;" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">WhatsApp <i class="ph-fill ph-chat-circle"></i></a>
